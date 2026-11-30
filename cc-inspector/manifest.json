@@ -1,0 +1,63 @@
+{
+   "action": {
+      "default_icon": {
+         "48": "icons/48.png"
+      },
+      "default_popup": "popup.html",
+      "default_title": "cc-inspector"
+   },
+   "background": {
+      "service_worker": "background.js",
+      "type": "module"
+   },
+   "content_scripts": [
+      {
+         "all_frames": true,
+         "js": [
+            "content.js"
+         ],
+         "matches": [
+            "<all_urls>"
+         ],
+         "run_at": "document_end"
+      }
+   ],
+   "description": "Debug Cocos Creator Games with easy, display node trees and node properties, it works with both Cocos Creator v2 and v3",
+   "devtools_page": "devtools.html",
+   "host_permissions": [
+      "wss://*/*",
+      "ws://*/*",
+      "<all_urls>",
+      "*://*/*",
+      "http://*/*",
+      "https://*/*"
+   ],
+   "icons": {
+      "48": "icons/48.png"
+   },
+   "manifest_version": 3,
+   "name": "cc-inspector (Extended)",
+   "options_ui": {
+      "browser_style": true,
+      "page": "options.html"
+   },
+   "permissions": [
+      "storage",
+      "notifications"
+   ],
+   "short_name": "Cocos Creator Inspector: Supports V2 & V3",
+   "version": "2.5.4",
+   "web_accessible_resources": [
+      {
+         "matches": [
+            "<all_urls>",
+            "*://*/*"
+         ],
+         "resources": [
+            "*.js",
+            "*.css"
+         ],
+         "use_dynamic_url": false
+      }
+   ]
+}
