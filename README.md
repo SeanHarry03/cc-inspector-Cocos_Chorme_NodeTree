@@ -34,7 +34,11 @@
 - 点击 Inspector 顶栏 **`Profiler`** 按钮（或 Hierarchy 右键菜单 `profiler panel`）即可打开/关闭独立可拖拽性能浮窗（关闭即停轮询，零后台开销）。
 - 实时展示 **FPS、Frame (ms)、Draw Calls、Instances、Triangles、Logic/Physics/Render (ms)、Texture (MB)、Buffer (MB)、Cached Assets** 等指标；兼容 **Cocos Creator 3.x / 2.x**，即使游戏内未开启 FPS 统计浮层也能自动回退读取底层 `device` / `renderer` 性能数据。
 
-### 7. 移除 DevTools 底部广告栏
+### 7. 右键菜单中英双语切换
+- 覆盖节点树右键菜单（含 `break on` 子菜单与脚本定位项）、DrawCall 表头右键菜单及 Inspector 右键菜单全部词条。
+- 默认开启 **中英双语（`English / 中文`）**，并在右键菜单底部提供 **`Language / 语言`** 子菜单，支持一键切换 **中英双语 / 纯中文 / 纯英文**，自动持久化到 `localStorage`。
+
+### 8. 移除 DevTools 底部广告栏
 - 移除 DevTools 面板底部的访客统计徽章、轮播广告文案、打赏/外链按钮及自动弹窗，将底部区域释放给节点树与属性面板。
 
 ---

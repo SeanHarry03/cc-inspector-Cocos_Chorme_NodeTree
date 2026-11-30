@@ -271,6 +271,43 @@ function patchTreeBundle(filePath) {
       src = replaceExact(src, oldInspRender, newInspRender, `${fileName}:inspector.render`);
     }
 
+    // Add bilingual (EN / ZH / Bilingual) context menu support for Hierarchy & Inspector menus (idempotent)
+    const menuI18nMarker = '__ccMenuLoc';
+    if (!src.includes(menuI18nMarker)) {
+      const i18nHelper = `function __ccMenuLoc(items,addLang){` +
+        `const K="cc_inspector_menu_lang",M={"open prefab in creator":"\u5728 Creator \u4e2d\u6253\u5f00\u9884\u5236\u4f53","paths":"\u6253\u5370\u8282\u70b9\u8def\u5f84","update hierarchy":"\u5237\u65b0\u8282\u70b9\u6811","fresh auto":"\u81ea\u52a8\u5237\u65b0","fresh manual":"\u624b\u52a8\u5237\u65b0","fps show":"\u663e\u793a FPS","fps hide":"\u9690\u85cf FPS","profiler panel":"\u6027\u80fd\u6d6e\u7a97","game info":"\u6e38\u620f\u4fe1\u606f","tree icon":"\u8282\u70b9\u56fe\u6807","draw call":"\u663e\u793a DrawCall","hover inspect":"\u60ac\u505c\u9ad8\u4eae","click inspect":"\u70b9\u51fb\u9ad8\u4eae","log to console ($n)":"\u8f93\u51fa\u5230\u63a7\u5236\u53f0 ($n)","copy name":"\u590d\u5236\u8282\u70b9\u540d","visible":"\u663e\u9690\u8282\u70b9","destroy":"\u9500\u6bc1\u8282\u70b9","break on":"\u5c5e\u6027\u65ad\u70b9","break clean":"\u6e05\u9664\u6240\u6709\u65ad\u70b9","hint dc nodes":"\u9ad8\u4eae\u6240\u6709 DC \u8282\u70b9","update node info":"\u5237\u65b0\u8282\u70b9\u5c5e\u6027","show more properties":"\u663e\u793a\u5b8c\u6574\u5c5e\u6027","show simple properties":"\u663e\u793a\u7cbe\u7b80\u5c5e\u6027","size changed":"\u5c3a\u5bf8\u53d8\u66f4","transform changed":"\u53d8\u6362\u53d8\u66f4","color changed":"\u989c\u8272\u53d8\u66f4","layer changed":"\u5c42\u7ea7\u53d8\u66f4","group changed":"\u5206\u7ec4\u53d8\u66f4","position changed":"\u4f4d\u7f6e\u53d8\u66f4","rotation changed":"\u65cb\u8f6c\u53d8\u66f4","scale changed":"\u7f29\u653e\u53d8\u66f4","sibling order changed":"\u540c\u7ea7\u987a\u5e8f\u53d8\u66f4","child reorder":"\u5b50\u8282\u70b9\u91cd\u6392","active changed":"\u6fc0\u6d3b\u72b6\u6001\u53d8\u66f4","destroyed":"\u8282\u70b9\u9500\u6bc1","parent changed":"\u7236\u8282\u70b9\u53d8\u66f4","child added":"\u65b0\u589e\u5b50\u8282\u70b9","child removed":"\u79fb\u9664\u5b50\u8282\u70b9","component added":"\u65b0\u589e\u7ec4\u4ef6","component removed":"\u79fb\u9664\u7ec4\u4ef6"};` +
+        `let lang="bi";try{const sv=localStorage.getItem(K);(sv==="bi"||sv==="zh"||sv==="en")&&(lang=sv)}catch(e){}` +
+        `function tr(s){if(!s||"en"===lang)return s;let zh=M[s];if(!zh){let m=s.match(/^hint dc(\\d+) nodes$/);if(m)zh=\`\u9ad8\u4eae DC\${m[1]} \u8282\u70b9\`;else if((m=s.match(/^code (.+) \\[(\\d+)\\]$/)))zh=\`\u5b9a\u4f4d\u4ee3\u7801 \${m[1]} [\${m[2]}]\`}return zh?"zh"===lang?zh:\`\${s} / \${zh}\`:s}` +
+        `function walk(arr){if(!Array.isArray(arr))return;for(let i=0;i<arr.length;i++){const it=arr[i];it&&(it.name&&(it.name=tr(it.name)),Array.isArray(it.items)&&walk(it.items))}}` +
+        `walk(items);` +
+        `if(addLang){const setL=v=>{try{localStorage.setItem(K,v)}catch(e){}};items.push({type:n().menu.MenuType.Separator});items.push({name:"zh"===lang?"\u83dc\u5355\u8bed\u8a00":"en"===lang?"Language":"Language / \u8bed\u8a00",enabled:!0,items:[{name:"\u4e2d\u82f1\u53cc\u8bed (Bilingual)",selected:"bi"===lang,enabled:!0,callback:()=>setL("bi")},{name:"\u4e2d\u6587 (Chinese)",selected:"zh"===lang,enabled:!0,callback:()=>setL("zh")},{name:"English",selected:"en"===lang,enabled:!0,callback:()=>setL("en")}]})}` +
+        `return items}`;
+
+      // Inject helper right before hierarchy's const { CCTree: en, ... } declaration
+      const hierAnchor = 'const{CCTree:en,CCFootBar:tn,CCDock:nn';
+      src = replaceExact(src, hierAnchor, i18nHelper + ';' + hierAnchor, `${fileName}:menuI18n.helper`);
+
+      // Wrap Hierarchy onHeadMenu, Hierarchy onMenu, and Inspector onMenu
+      src = replaceExact(
+        src,
+        'at.send(ae.HintAllDcNode)}}),n().menu.showMenuByMouseEvent(e,r)}',
+        'at.send(ae.HintAllDcNode)}}),n().menu.showMenuByMouseEvent(e,__ccMenuLoc(r,!1))}',
+        `${fileName}:menuI18n.headMenu`
+      );
+      src = replaceExact(
+        src,
+        'at.send(ae.RequestBreakClean)}})}n().menu.showMenuByMouseEvent(e,o)}',
+        'at.send(ae.RequestBreakClean)}})}n().menu.showMenuByMouseEvent(e,__ccMenuLoc(o,!0))}',
+        `${fileName}:menuI18n.nodeMenu`
+      );
+      src = replaceExact(
+        src,
+        'show simple properties",icon:l?"many":"one",callback:e=>{l=!l,be.fireEventWithParam(fe.MouseMenu,e.name)}}),n().menu.showMenuByMouseEvent(t,o)}',
+        'show simple properties",icon:l?"many":"one",callback:e=>{l=!l,be.fireEventWithParam(fe.MouseMenu,e.name)}}),n().menu.showMenuByMouseEvent(t,__ccMenuLoc(o,!0))}',
+        `${fileName}:menuI18n.inspectorMenu`
+      );
+    }
+
     // Remove bottom ad rotation, QQ/book/donate buttons, donate auto-popup, and CCFootBar row
     const oldMountedAdStart = '(0,x.sV)(()=>{navigator.language.startsWith("zh");const e="https://mp.weixin.qq.com/mp/appmsgalbum';
     const oldMountedAdEnd = 'ct.on(st.EnableSchedule,c),s.create(!0)})';
