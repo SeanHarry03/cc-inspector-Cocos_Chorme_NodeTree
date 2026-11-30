@@ -2,6 +2,13 @@
 
 基于 Chrome 扩展 **cc-inspector v2.5.4** 进行的功能扩展与体验优化版（适用于 Cocos Creator v2 / v3 浏览器调试）。
 
+## 🔀 分支导航
+
+| 分支 | 说明 | 快捷入口 |
+|---|---|---|
+| `main` | 功能扩展主线（搜索选中与清空定位、搜索计数、`$n` 控制台导出、实时 Profiler 浮窗、双语右键菜单、去底部广告） | 当前分支 |
+| [`perf/auto-refresh-optimization`](https://github.com/SeanHarry03/cc-inspector-Cocos_Chorme_NodeTree/tree/perf/auto-refresh-optimization) | **自动刷新深度性能优化分支**：包含折叠子树懒挂载、节点名 DOM 减负、移除 `IntersectionObserver` 泄漏、IPC 指纹跳过、`codeHint` 源码截断、消除高频磁盘写入、后台暂停轮询及右键可调刷新频率等 8 项性能优化 | [查看分支与优化详情 →](https://github.com/SeanHarry03/cc-inspector-Cocos_Chorme_NodeTree/tree/perf/auto-refresh-optimization#readme) |
+
 ## ✨ 扩展与优化内容
 
 ### 1. 节点树搜索后支持稳定选中
