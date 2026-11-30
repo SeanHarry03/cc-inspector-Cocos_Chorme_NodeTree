@@ -38,7 +38,18 @@
 - 覆盖节点树右键菜单（含 `break on` 子菜单与脚本定位项）、DrawCall 表头右键菜单及 Inspector 右键菜单全部词条。
 - 默认开启 **中英双语（`English / 中文`）**，并在右键菜单底部提供 **`Language / 语言`** 子菜单，支持一键切换 **中英双语 / 纯中文 / 纯英文**，自动持久化到 `localStorage`。
 
-### 8. 移除 DevTools 底部广告栏
+### 8. 自动刷新模式深度性能优化
+- **折叠子树懒挂载（`v-if`）**：节点树未展开的子树不再提前挂载 Vue 组件与事件监听，大场景下（如 2000 节点仅展开 30 个）挂载组件数减少 **95%+**，配合 `PendingExpand` 保持搜索、拾取与定位功能 100% 正常。
+- **节点名 DOM 减负**：未命中搜索高亮的节点名由"逐字符拆分 `<span>`"改为单 `<span>` 渲染，DOM 节点数量减少 **85%~90%**。
+- **移除 `IntersectionObserver` 泄漏**：彻底移除原版每节点 1 个且永不 `disconnect()` 的 `IntersectionObserver`，改为仅在需要滚动定位时按需用 `getBoundingClientRect()` 判断。
+- **IPC 增量指纹跳过 + 载荷瘦身**：
+  - `codeHint` 回调源码预览截断至 160 字符（消除每轮把完整 JS 函数源码塞进树 JSON 导致的数 MB 级序列化膨胀）。
+  - `updateTreeInfo` / `getNodeInfo` 在自动刷新且数据未变化时直接跳过跨进程 IPC 传输与 Vue 重渲染（手动刷新、切换节点或修改属性仍即时强制刷新）；`cleanInvalidNodes` 节流为每 5 秒清理一次。
+- **消除高频磁盘写入 & 后台空转 + 可调刷新间隔**：
+  - 修复原版每 300ms 自动刷新就写一次 `chrome.storage.local` 的问题，改为仅在开关状态变更时写入；检测到游戏后 `RequestSupport` 心跳降频至 5000ms；DevTools 标签隐藏（`document.hidden`）时自动暂停轮询。
+  - 默认刷新间隔优化为 **800ms**，并在右键菜单新增 **`refresh interval / 刷新间隔`** 子菜单（支持 `300ms / 600ms / 800ms / 1500ms / 3000ms` 实时切换并持久化）。
+
+### 9. 移除 DevTools 底部广告栏
 - 移除 DevTools 面板底部的访客统计徽章、轮播广告文案、打赏/外链按钮及自动弹窗，将底部区域释放给节点树与属性面板。
 
 ---
