@@ -107,7 +107,7 @@ function patchTreeBundle(filePath) {
 
   src = replaceExact(src, oldItemSetup, newItemSetup, `${fileName}:cc-tree-item.setup`);
 
-  // 4. Locate and replace cc-tree setup(...)
+  // 4. Locate and replace cc-tree setup(...) — includes search match counter refs (isSearching, matchTotal, matchIndex)
   const treeSetupStart = src.indexOf('setup(e,{emit:t}){', src.indexOf('name:"cc-tree"'));
   const treeFocusIdx = src.indexOf('doSearchFocus(){', treeSetupStart);
   const treeSetupEndMarker = '}}});';
@@ -121,6 +121,8 @@ function patchTreeBundle(filePath) {
     `Object(${VUE}.provide)(${NR}.DefaultExpandAll,Object(${VUE}.toRaw)(e.defaultExpandAll)),` +
     `Object(${VUE}.provide)(${NR}.CheckExpand,t=>Object(${VUE}.toRaw)(e.expandKeys).includes(t));` +
     `let _isFlt=!1,_preExp=null,_fltMap=null,_hits=[],_selId=null,_lastQ="",_timer=null;` +
+    `const _sc=Object(${VUE}.ref)(!1),_mt=Object(${VUE}.ref)(0),_mi=Object(${VUE}.ref)(0);` +
+    `function _syncIdx(){if(!_isFlt||!_hits.length){_mi.value=0;return}const _aid=_selId||(r&&r.key)||(n&&n.id)||"",_pos=_aid?_hits.indexOf(_aid):-1;_mi.value=_pos>=0?_pos+1:0}` +
     `Object(${VUE}.provide)(${NR}.IsFiltering,()=>_isFlt),Object(${VUE}.provide)(${NR}.FilterMap,()=>_fltMap),` +
     `Object(${VUE}.watch)(()=>e.value,()=>{Object(${VUE}.nextTick)(()=>{h.value&&_run(h.value,!0)})});` +
     `let n=null,r=null;` +
@@ -141,14 +143,14 @@ function patchTreeBundle(filePath) {
     `Object(${VUE}.provide)(${NR}.ShowIcon,()=>e.showIcon),Object(${VUE}.provide)(${NR}.ShowHead,()=>e.showHead),Object(${VUE}.provide)(${NR}.Emitter,p),` +
     `Object(${VUE}.provide)(${NR}.RootElement,()=>Object(${VUE}.toRaw)(f.value)),` +
     `Object(${VUE}.provide)(${NR}.NodeUnclick,e=>{t("node-unclick",e)}),` +
-    `Object(${VUE}.provide)(${NR}.NodeClick,(e,ev)=>{n=e,_isFlt&&e&&e.id&&(_selId=e.id),t("node-click",e,ev)}),` +
+    `Object(${VUE}.provide)(${NR}.NodeClick,(e,ev)=>{n=e,_isFlt&&e&&e.id&&(_selId=e.id,_syncIdx()),t("node-click",e,ev)}),` +
     `Object(${VUE}.provide)(${NR}.ClickSubfix,(e,n)=>{t("click-subfix",e,n)}),` +
     `Object(${VUE}.provide)(${NR}.NodeEnter,e=>{t("node-enter",e)}),Object(${VUE}.provide)(${NR}.NodeLeave,e=>{t("node-leave",e)}),` +
     `Object(${VUE}.provide)(${NR}.NodeExpand,e=>{_isFlt||t("node-expand",e)}),Object(${VUE}.provide)(${NR}.NodeCollapse,e=>{_isFlt||t("node-collapse",e)}),` +
     `Object(${VUE}.provide)(${NR}.NodeMenu,(e,n)=>{t("node-menu",e,n)}),Object(${VUE}.provide)(${NR}.HeadMenu,(e,n)=>{t("head-menu",e,n)}),` +
     `Object(${VUE}.provide)(${NR}.CurrentSelect,()=>n);` +
     `const h=Object(${VUE}.ref)(""),g=Object(${VUE}.ref)(!1),y=Object(${VUE}.ref)(!1),w=Object(${VUE}.ref)(null),C=Object(${VUE}.ref)(!1);` +
-    `function _run(_raw,_fromRef=!1){const o=e.searchKeyProcessFunction(_raw);if(!o){_lastQ="";if(_isFlt){const _tid=_selId||(n&&n.id&&_hits.includes(n.id)?n.id:_hits.length?_hits[0]:null),_saved=_preExp||new Set;` +
+    `function _run(_raw,_fromRef=!1){const o=e.searchKeyProcessFunction(_raw);if(!o){_lastQ="",_sc.value=!1,_mt.value=0,_mi.value=0;if(_isFlt){const _tid=_selId||(n&&n.id&&_hits.includes(n.id)?n.id:_hits.length?_hits[0]:null),_saved=_preExp||new Set;` +
     `_isFlt=!1,_fltMap=null,_hits=[],_selId=null,_preExp=null,r=null,p.emit(${FR}.ResetFilter),p.emit(${FR}.RestoreFold,_saved);` +
     `if(_tid){const _p=_findPath(_tid);_p.length&&p.emit(${FR}.HandExpand,_p,{select:!0,scroll:!0,highlight:!0,forceScroll:!0,expandSelf:!1})}}else _fromRef||p.emit(${FR}.ResetFilter);return void(_fromRef||t("do-search",""))}` +
     `_isFlt||(_isFlt=!0,_preExp=_collectExp(),_selId=null);const i=Object(${VUE}.toRaw)(e.value);` +
@@ -157,30 +159,116 @@ function patchTreeBundle(filePath) {
     `const _mp={},_ht=[];(function _wk(_ns,_om,_st){for(let oi=0;oi<_ns.length;oi++){const{text:ii,id:si,children:pi}=_ns[oi],hi=new ${LR}(si);_st.push(hi);const vi=_m(ii,_cur());` +
     `if(vi.length){hi.hint=vi;let _ok=y.value?ci===ls.length-1:!0;_ok&&(_st.map(x=>{_om[x.id]||(_om[x.id]=[]),_om[x.id]=_om[x.id].concat(x.hint)}),_om[si]=vi,_ht.push(si)),ci++}` +
     `pi&&pi.length&&_wk(pi,_om,_st),vi.length&&ci--,_st.pop()}})(i,_mp,[]);` +
-    `_fltMap=_mp,_hits=_ht,_lastQ=_raw,p.emit(${FR}.DoFilter,_mp),r&&!_hits.includes(r.key)&&(r=null),_fromRef||t("do-search",Object(${VUE}.toRaw)(h.value))}` +
+    `_fltMap=_mp,_hits=_ht,_lastQ=_raw,_sc.value=!0,_mt.value=_ht.length,p.emit(${FR}.DoFilter,_mp),r&&!_hits.includes(r.key)&&(r=null),_syncIdx(),_fromRef||t("do-search",Object(${VUE}.toRaw)(h.value))}` +
     `function v(_raw){_timer&&(clearTimeout(_timer),_timer=null),e.searchKeyProcessFunction(_raw)?_timer=setTimeout(()=>{_timer=null,_run(_raw)},120):_run(_raw)}` +
     `function E(){d.value.forEach(e=>{e.show&&e.doFold(C.value)})}` +
-    `return{expandAll:C,searchInput:w,onRootExpandAll(){C.value=!C.value,E()},onRootCollapseAll(){C.value=!C.value,E()},` +
+    `return{isSearching:_sc,matchTotal:_mt,matchIndex:_mi,expandAll:C,searchInput:w,onRootExpandAll(){C.value=!C.value,E()},onRootCollapseAll(){C.value=!C.value,E()},` +
     `onChangeMatchCase(){g.value=!g.value,_run(h.value)},onChangePathSplit(){y.value=!y.value,_run(h.value)},` +
     `matchCase:g,pathSplit:y,searchValue:h,treeElement:f,childrenElements:d,` +
     `handExpand(t,n={}){const _p=_findPath(t);_p.length&&p.emit(${FR}.HandExpand,_p,n)},` +
     `handChoose(e){p.emit(${FR}.UpdateSelect,e)},` +
     `handSelect(e=0){if(e>=d.value.length)return;const t=d.value[e];t.doSelect&&t.doSelect()},` +
-    `onKeyUp(){_timer&&(clearTimeout(_timer),_timer=null,_run(Object(${VUE}.toRaw)(h.value)));const _ls=_navList(),e=u(!1,l()||c(),_ls);e&&(r=e,e.comp.doSelect(!0,null,!0))},` +
-    `onKeyDown(){_timer&&(clearTimeout(_timer),_timer=null,_run(Object(${VUE}.toRaw)(h.value)));const _ls=_navList(),e=u(!0,l()||c(),_ls);e&&(r=e,e.comp.doSelect(!0,null,!0))},` +
-    `onKeyEnter(){_timer&&(clearTimeout(_timer),_timer=null,_run(Object(${VUE}.toRaw)(h.value)));if(r)r.comp.doSelect(!0,null,!0);else{const _ls=_navList();_ls.length&&(r=_ls[0],_ls[0].comp.doSelect(!0,null,!0))}},` +
+    `onKeyUp(){_timer&&(clearTimeout(_timer),_timer=null,_run(Object(${VUE}.toRaw)(h.value)));const _ls=_navList(),e=u(!1,l()||c(),_ls);e&&(r=e,e.comp.doSelect(!0,null,!0),_syncIdx())},` +
+    `onKeyDown(){_timer&&(clearTimeout(_timer),_timer=null,_run(Object(${VUE}.toRaw)(h.value)));const _ls=_navList(),e=u(!0,l()||c(),_ls);e&&(r=e,e.comp.doSelect(!0,null,!0),_syncIdx())},` +
+    `onKeyEnter(){_timer&&(clearTimeout(_timer),_timer=null,_run(Object(${VUE}.toRaw)(h.value)));if(r)r.comp.doSelect(!0,null,!0);else{const _ls=_navList();_ls.length&&(r=_ls[0],_ls[0].comp.doSelect(!0,null,!0))}_syncIdx()},` +
     `onInput(){const t=Object(${VUE}.toRaw)(h.value);v(t)},` +
     `onInputChange(){const t=Object(${VUE}.toRaw)(h.value);if(t===_lastQ)return;_timer&&(clearTimeout(_timer),_timer=null),_run(t)},` +
     `doSearchFocus(){if(w.value){let e=-1,t=-1;const n=Object(${VUE}.toRaw)(h.value),r=n.split(":");2===r.length&&(e=r[0].length+1,t=n.length),w.value.doFocus(e,t)}}}}});`;
 
   src = replaceExact(src, oldTreeSetup, newTreeSetup, `${fileName}:cc-tree.setup`);
 
-  // 5. In devtools.js, fix hierarchy expandKeys dedup and remove bottom ad/footbar
+  // 4b. Add search match count badge into cc-tree render slot (idempotent)
+  const slotAnchor = `placeholder:"search"},{default:Object(${VUE}.withCtx)(()=>[Object(${VUE}.createElementVNode)("i",{class:Object(${VUE}.normalizeClass)(["ccpfont icon_font_size case"`;
+  if (src.includes(slotAnchor)) {
+    const badgeNode = `e.isSearching?(Object(${VUE}.openBlock)(),Object(${VUE}.createElementBlock)("span",{key:9,title:e.matchTotal?\`\u5339\u914d \${e.matchTotal} \u4e2a\u8282\u70b9\uff08\u70b9\u51fb\u8df3\u5230\u4e0b\u4e00\u4e2a\uff09\`:"\u65e0\u5339\u914d\u8282\u70b9",onClick:t[9]||(t[9]=(...a)=>e.onKeyDown&&e.onKeyDown(...a)),style:Object(${VUE}.normalizeStyle)({fontSize:"11px",padding:"0 5px",marginLeft:"2px",height:"19px",lineHeight:"19px",borderRadius:"3px",whiteSpace:"nowrap",userSelect:"none",cursor:e.matchTotal?"pointer":"default",backgroundColor:e.matchTotal?"#2a5e88":"#5a2a2a",color:e.matchTotal?"#fff":"#ffb3b3"})},Object(${VUE}.toDisplayString)(e.matchTotal?(e.matchIndex?\`\${e.matchIndex}/\${e.matchTotal}\`:\`\${e.matchTotal}\`):"0"),13,["title"])):Object(${VUE}.createCommentVNode)("",!0),`;
+    const slotReplacement = `placeholder:"search"},{default:Object(${VUE}.withCtx)(()=>[${badgeNode}Object(${VUE}.createElementVNode)("i",{class:Object(${VUE}.normalizeClass)(["ccpfont icon_font_size case"`;
+    src = replaceExact(src, slotAnchor, slotReplacement, `${fileName}:cc-tree.searchCountBadge`);
+  }
+
+  // 5. In inject.js / inject_view.js: enhance RequestLogData (window.$n + tempN) & add request-profiler-stats
+  if (fileName === 'inject.js' || fileName === 'inject_view.js') {
+    const oldLogCase = 'case o.cE.RequestLogData:{const t=e.data,n=(0,w._)(this.inspectorGameMemoryStorage,t),r=console.log;for(let e=0;;e++){const t=`temp${e}`;if(void 0===window[t]){window[t]=n,r(t,window[t]);break}}break}';
+    const newLogCase = `case o.cE.RequestLogData:{const t=e.data,n=(0,w._)(this.inspectorGameMemoryStorage,t),r=console.log;window.$n=n;for(let e=0;;e++){const k=\`temp\${e}\`;if(void 0===window[k]){window[k]=n,r(\`[cc-inspector] window.$n / window.\${k} =\`,n);break}}break}` +
+      `case"request-profiler-stats":{try{const c=window.cc,stats=[];if(c){const ps=c.profiler&&(c.profiler.stats||c.profiler._stats),dev=c.director&&c.director.root&&c.director.root.device,` +
+      `fmt=(v,isInt)=>"number"==typeof v&&isFinite(v)?isInt?String(Math.round(v)):v.toFixed(2):"—",` +
+      `readPs=(k,isInt)=>{const d=ps&&ps[k];if(!d)return null;const cnt=d.counter,v=cnt&&"number"==typeof cnt._value?cnt._value:cnt&&"number"==typeof cnt.value?cnt.value:null;return"number"==typeof v&&isFinite(v)?fmt(v,void 0!==isInt?isInt:!!d.isInteger):null};` +
+      `const dt=c.director&&c.director.getDeltaTime?c.director.getDeltaTime():0,` +
+      `fpsVal=readPs("fps",!0)||(dt>0?String(Math.min(240,Math.round(1/dt))):"—"),` +
+      `frameVal=readPs("frame",!1)||(dt>0?(1e3*dt).toFixed(2):"—");` +
+      `stats.push({key:"fps",label:"FPS",value:fpsVal}),stats.push({key:"frame",label:"Frame (ms)",value:frameVal});` +
+      `const drawsVal=readPs("draws",!0)||(dev&&"number"==typeof dev.numDrawCalls?String(dev.numDrawCalls):c.renderer&&"number"==typeof c.renderer.drawCalls?String(c.renderer.drawCalls):"—"),` +
+      `instVal=readPs("instances",!0)||(dev&&"number"==typeof dev.numInstances?String(dev.numInstances):"—"),` +
+      `triVal=readPs("tricount",!0)||(dev&&"number"==typeof dev.numTris?String(dev.numTris):"—");` +
+      `stats.push({key:"draws",label:"Draw Calls",value:drawsVal}),stats.push({key:"instances",label:"Instances",value:instVal}),stats.push({key:"tricount",label:"Triangles",value:triVal});` +
+      `const logicVal=readPs("logic",!1),physVal=readPs("physics",!1),rendVal=readPs("render",!1);` +
+      `null!==logicVal&&stats.push({key:"logic",label:"Logic (ms)",value:logicVal}),null!==physVal&&stats.push({key:"physics",label:"Physics (ms)",value:physVal}),null!==rendVal&&stats.push({key:"render",label:"Render (ms)",value:rendVal});` +
+      `const mem=dev&&dev.memoryStatus,texVal=readPs("textureMemory",!1)||(mem&&"number"==typeof mem.textureSize?(mem.textureSize/1048576).toFixed(2):"—"),` +
+      `bufVal=readPs("bufferMemory",!1)||(mem&&"number"==typeof mem.bufferSize?(mem.bufferSize/1048576).toFixed(2):"—");` +
+      `stats.push({key:"textureMemory",label:"Texture (MB)",value:texVal}),stats.push({key:"bufferMemory",label:"Buffer (MB)",value:bufVal});` +
+      `const am=c.assetManager&&c.assetManager.assets;am&&"number"==typeof am.count&&stats.push({key:"assets",label:"Cached Assets",value:String(am.count)})}` +
+      `this.sendMsgToContent("response-profiler-stats",{stats})}catch(err){this.sendMsgToContent("response-profiler-stats",{stats:[]})}break}`;
+    if (src.includes(oldLogCase)) {
+      src = replaceExact(src, oldLogCase, newLogCase, `${fileName}:logAndProfiler`);
+    }
+  }
+
+  // 6. In devtools.js: hierarchy expandKeys dedup, menu items ($n + profiler), Inspector $n + live Profiler panel, remove bottom ad/footbar
   if (fileName === 'devtools.js') {
     const oldHierExpand = 'onNodeExpand(e){e.id&&(y.value.push(e.id),be.fireEventWithParam(fe.Hierarchy,"node expand"))},onNodeCollapse(e){if(e.id){be.fireEventWithParam(fe.Hierarchy,"node collapse");const t=(0,k.ux)(y.value),n=t.findIndex(t=>t===e.id);-1!==n&&t.splice(n,1),y.value=t}}';
     const newHierExpand = 'onNodeExpand(e){e.id&&(!y.value.includes(e.id)&&y.value.push(e.id),be.fireEventWithParam(fe.Hierarchy,"node expand"))},onNodeCollapse(e){if(e.id){be.fireEventWithParam(fe.Hierarchy,"node collapse");const t=(0,k.ux)(y.value).filter(t=>t!==e.id);y.value=t}}';
     if (src.includes(oldHierExpand)) {
       src = replaceExact(src, oldHierExpand, newHierExpand, `${fileName}:hierarchy.expandKeys`);
+    }
+
+    // Add "profiler panel" right after "fps hide" in Hierarchy context menu (idempotent)
+    const oldFpsHide = 'name:"fps hide",icon:"fps",callback:e=>{be.fireEventWithParam(fe.MouseMenu,e.name),at.send(ae.VisibleFPS,!1)}}),';
+    const newFpsHide = 'name:"fps hide",icon:"fps",callback:e=>{be.fireEventWithParam(fe.MouseMenu,e.name),at.send(ae.VisibleFPS,!1)}}),o.push({name:"profiler panel",icon:"fps",callback:()=>{ct.emit("ToggleProfiler")}}),';
+    if (src.includes(oldFpsHide) && !src.includes('name:"profiler panel"')) {
+      src = replaceExact(src, oldFpsHide, newFpsHide, `${fileName}:hierarchy.profilerMenu`);
+    }
+
+    // Add "log to console ($n)" right before "copy name" in Hierarchy node context menu (idempotent)
+    const oldCopyName = 'name:"copy name",icon:"print",enabled:!0,callback(e){';
+    const newCopyName = 'name:"log to console ($n)",icon:"print",enabled:!0,callback(){t&&t.id&&at.send(ae.RequestLogData,[t.id])}}),o.push({name:"copy name",icon:"print",enabled:!0,callback(e){';
+    if (src.includes(oldCopyName) && !src.includes('name:"log to console ($n)"')) {
+      src = replaceExact(src, oldCopyName, newCopyName, `${fileName}:hierarchy.logConsoleMenu`);
+    }
+
+    // Upgrade Inspector (ur) with one-click >$n export + draggable live Profiler floating panel (idempotent)
+    const oldInspSetup = 'const u=(0,k.KR)(At.None);return t.value.refreshInspector&&(u.value=At.Loop),{rotateType:u,treeItemData:o,onClickRefresh(){e()},onMenu(t){';
+    const newInspSetup = `const u=(0,k.KR)(At.None),_expOk=(0,k.KR)(!1),_profOpen=(0,k.KR)(!1),_profStats=(0,k.KR)([]),_profX=(0,k.KR)(Math.max(16,window.innerWidth-255)),_profY=(0,k.KR)(34);` +
+      `let _profTimer=null,_expTimer=null;` +
+      `function _reqProf(){at.send("request-profiler-stats")}` +
+      `function _onProfResp(ev){_profStats.value=ev&&ev.data&&Array.isArray(ev.data.stats)?ev.data.stats:[]}` +
+      `function _toggleProf(){_profOpen.value=!_profOpen.value,_profOpen.value?(_reqProf(),_profTimer&&clearInterval(_profTimer),_profTimer=setInterval(_reqProf,1e3)):(_profTimer&&(clearInterval(_profTimer),_profTimer=null))}` +
+      `function _onProfDrag(ev){ev.preventDefault();const sx=ev.clientX,sy=ev.clientY,bx=_profX.value,by=_profY.value;` +
+      `function mv(m){_profX.value=Math.max(4,Math.min(window.innerWidth-120,bx+(m.clientX-sx))),_profY.value=Math.max(4,Math.min(window.innerHeight-40,by+(m.clientY-sy)))}` +
+      `function up(){document.removeEventListener("mousemove",mv),document.removeEventListener("mouseup",up)}` +
+      `document.addEventListener("mousemove",mv),document.addEventListener("mouseup",up)}` +
+      `function _exportNode(){if(!a)return;at.send(ae.RequestLogData,[a]),_expOk.value=!0,_expTimer&&clearTimeout(_expTimer),_expTimer=setTimeout(()=>{_expOk.value=!1,_expTimer=null},900)}` +
+      `at.on("response-profiler-stats",_onProfResp),ct.on("ToggleProfiler",_toggleProf),(0,x.hi)(()=>{_profTimer&&(clearInterval(_profTimer),_profTimer=null),_expTimer&&(clearTimeout(_expTimer),_expTimer=null),at.off("response-profiler-stats",_onProfResp),ct.off("ToggleProfiler",_toggleProf)});` +
+      `return t.value.refreshInspector&&(u.value=At.Loop),{exportOk:_expOk,showProfiler:_profOpen,profilerStats:_profStats,profilerX:_profX,profilerY:_profY,onExportConsole:_exportNode,onToggleProfiler:_toggleProf,onProfilerDrag:_onProfDrag,rotateType:u,treeItemData:o,onClickRefresh(){e()},onMenu(t){`;
+    if (src.includes(oldInspSetup) && !src.includes('onToggleProfiler')) {
+      src = replaceExact(src, oldInspSetup, newInspSetup, `${fileName}:inspector.setup`);
+    }
+
+    const oldInspRender = 'fr=(0,wt.A)(ur,[["render",function(e,t,n,r,o,i){const a=(0,x.g2)("Refresh"),s=(0,x.g2)("Properties"),c=(0,x.g2)("CCDock");return(0,x.uX)(),(0,x.CE)("div",vn,[(0,x.bF)(c,{name:"Inspector"},{title:(0,x.k6)(()=>[(0,x.bF)(a,{type:e.rotateType,onClick:e.onClickRefresh},null,8,["type","onClick"])]),default:(0,x.k6)(()=>[(0,x.Lk)("div",{class:"inspector",onContextmenu:t[0]||(t[0]=(0,Z.withModifiers)((...t)=>e.onMenu&&e.onMenu(...t),["prevent","stop"]))},[e.treeItemData?((0,x.uX)(),(0,x.Wv)(s,{key:0,data:e.treeItemData},null,8,["data"])):(0,x.Q3)("v-if",!0)],32)]),_:1})])}],["__scopeId","data-v-40460c94"]])';
+    const newInspRender = `fr=(0,wt.A)(ur,[["render",function(e,t,n,r,o,i){const a=(0,x.g2)("Refresh"),s=(0,x.g2)("Properties"),c=(0,x.g2)("CCDock");` +
+      `return(0,x.uX)(),(0,x.CE)("div",vn,[(0,x.bF)(c,{name:"Inspector"},{title:(0,x.k6)(()=>[` +
+      `(0,x.bF)(a,{type:e.rotateType,onClick:e.onClickRefresh},null,8,["type","onClick"]),` +
+      `(0,x.Lk)("div",{style:{flex:"1"}}),` +
+      `(0,x.Lk)("button",{title:e.treeItemData?"\u5bfc\u51fa\u5f53\u524d\u8282\u70b9\u5230\u63a7\u5236\u53f0 window.$n / tempN":"\u8bf7\u5148\u9009\u4e2d\u8282\u70b9",disabled:!e.treeItemData,onClick:e.onExportConsole,style:{marginRight:"4px",padding:"1px 6px",fontSize:"11px",height:"19px",lineHeight:"15px",border:"1px solid #666",borderRadius:"3px",cursor:e.treeItemData?"pointer":"not-allowed",opacity:e.treeItemData?1:.45,background:e.exportOk?"#2d6a3e":"#3a3a3a",color:e.exportOk?"#c8ffd4":"#fd942b"}},e.exportOk?"\u2713 $n":">$n"),` +
+      `(0,x.Lk)("button",{title:"\u5f00\u5173\u5b9e\u65f6 Profiler \u6027\u80fd\u6307\u6807\u6d6e\u7a97",onClick:e.onToggleProfiler,style:{marginRight:"6px",padding:"1px 6px",fontSize:"11px",height:"19px",lineHeight:"15px",border:e.showProfiler?"1px solid #3c82c4":"1px solid #666",borderRadius:"3px",cursor:"pointer",background:e.showProfiler?"#2a5e88":"#3a3a3a",color:"#fff"}},"Profiler")` +
+      `]),default:(0,x.k6)(()=>[(0,x.Lk)("div",{class:"inspector",onContextmenu:t[0]||(t[0]=(0,Z.withModifiers)((...t)=>e.onMenu&&e.onMenu(...t),["prevent","stop"]))},[e.treeItemData?((0,x.uX)(),(0,x.Wv)(s,{key:0,data:e.treeItemData},null,8,["data"])):(0,x.Q3)("v-if",!0)],32)]),_:1}),` +
+      `e.showProfiler?(0,x.Lk)("div",{style:{position:"fixed",left:e.profilerX+"px",top:e.profilerY+"px",width:"235px",zIndex:9999,background:"#262626",border:"1px solid #555",borderRadius:"5px",boxShadow:"0 6px 20px rgba(0,0,0,0.5)",fontSize:"12px",color:"#ddd",userSelect:"none",overflow:"hidden"}},[` +
+      `(0,x.Lk)("div",{onMousedown:e.onProfilerDrag,style:{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"5px 8px",background:"#363636",borderBottom:"1px solid #4a4a4a",cursor:"move",fontWeight:"600",color:"#fff"}},[` +
+      `(0,x.Lk)("span",null,"\u25cf Profiler"),` +
+      `(0,x.Lk)("span",{onClick:e.onToggleProfiler,title:"\u5173\u95ed",style:{cursor:"pointer",padding:"0 4px",color:"#bbb"}},"\u2715")` +
+      `]),` +
+      `(0,x.Lk)("div",{style:{padding:"6px 10px"}},e.profilerStats.length?e.profilerStats.map(it=>(0,x.Lk)("div",{key:it.key,style:{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"2px 0",borderBottom:"1px solid rgba(255,255,255,0.05)"}},[(0,x.Lk)("span",{style:{color:"#aaa"}},it.label),(0,x.Lk)("span",{style:{fontFamily:"Consolas,monospace",color:"#fd942b",fontWeight:"600"}},it.value)])):[(0,x.Lk)("div",{style:{color:"#888",textAlign:"center",padding:"8px 0"}},"\u7b49\u5f85\u6e38\u620f\u6027\u80fd\u6570\u636e...")])` +
+      `]):(0,x.Q3)("v-if",!0)])}],["__scopeId","data-v-40460c94"]])`;
+    if (src.includes(oldInspRender)) {
+      src = replaceExact(src, oldInspRender, newInspRender, `${fileName}:inspector.render`);
     }
 
     // Remove bottom ad rotation, QQ/book/donate buttons, donate auto-popup, and CCFootBar row
@@ -203,7 +291,7 @@ function patchTreeBundle(filePath) {
     }
   }
 
-  // 6. Validate JavaScript syntax with vm.Script!
+  // 7. Validate JavaScript syntax with vm.Script!
   new vm.Script(src, { filename: fileName });
 
   fs.writeFileSync(filePath, src, 'utf8');

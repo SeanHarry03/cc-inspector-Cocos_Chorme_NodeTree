@@ -23,7 +23,18 @@
   3. 若无匹配结果，则仅还原搜索前的展开状态。
 - 自动展开该目标节点的祖先路径（不强行展开目标节点自身的子节点），保持选中高亮、闪烁提示（600ms），并平滑滚动至视野居中位置（`scrollIntoView({ behavior: "smooth", block: "center" })`）。
 
-### 4. 移除 DevTools 底部广告栏
+### 4. 搜索结果实时计数与快捷跳转
+- 搜索时在搜索栏右侧实时显示命中数量徽章（如 `2/5` 或 `5`，无匹配时红色显示 `0`），随鼠标点击或键盘 `↑`/`↓`/`Enter` 动态更新当前序号；点击徽章本身可直接跳转到下一个匹配节点。
+
+### 5. 控制台一键导出 `window.$n` / `tempN`
+- **Inspector 顶栏快捷按钮**：选中节点后点击右侧 `>$n` 按钮，一键将节点挂载到 `window.$n`（始终指向最新导出对象）和 `window.tempN` 并打印到控制台，附带 `✓ $n` 成功反馈。
+- **Hierarchy 右键菜单**：节点右键新增 `log to console ($n)`；同时组件面板原有的控制台输出按钮也同步升级写入 `window.$n`。
+
+### 6. 独立可拖拽实时 Profiler 性能浮窗
+- 点击 Inspector 顶栏 **`Profiler`** 按钮（或 Hierarchy 右键菜单 `profiler panel`）即可打开/关闭独立可拖拽性能浮窗（关闭即停轮询，零后台开销）。
+- 实时展示 **FPS、Frame (ms)、Draw Calls、Instances、Triangles、Logic/Physics/Render (ms)、Texture (MB)、Buffer (MB)、Cached Assets** 等指标；兼容 **Cocos Creator 3.x / 2.x**，即使游戏内未开启 FPS 统计浮层也能自动回退读取底层 `device` / `renderer` 性能数据。
+
+### 7. 移除 DevTools 底部广告栏
 - 移除 DevTools 面板底部的访客统计徽章、轮播广告文案、打赏/外链按钮及自动弹窗，将底部区域释放给节点树与属性面板。
 
 ---
