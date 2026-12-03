@@ -17,7 +17,8 @@
             "content.js"
          ],
          "matches": [
-            "<all_urls>"
+            "*://localhost/*",
+            "*://127.0.0.1/*"
          ],
          "run_at": "document_end"
       }
