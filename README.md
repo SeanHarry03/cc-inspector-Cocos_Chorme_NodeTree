@@ -19,6 +19,30 @@
 
 ---
 
+## 本地调试范围与 Cloudflare 校验
+
+有用户反馈，启用原版插件后，部分网站的 Cloudflare（CF）校验无法通过，停用插件后恢复正常。旧配置使用 `<all_urls>`，会在与 Cocos 无关的网页和匹配的 iframe 中自动运行 `content.js`，再由它加载 `inject.js`。本次更新将自动注入限制在本机，避免调试脚本进入这些外部页面。尚未确认具体是哪一步影响了校验。
+
+- **默认支持** `localhost` 和 `127.0.0.1` 上的 HTTP、HTTPS 页面，端口不限，例如 `http://localhost:7456/`。这两个地址上的非游戏页面也会匹配。
+- **默认不再注入** 局域网 IP、线上域名和其他主机名对应的页面。保留了 `all_frames: true`，Chrome 会按每个 iframe 自己的网址独立判断。即使外层页面在本机，外部 iframe 也不会注入。
+- **权限范围** 本次只改了内容脚本的自动注入条件。`host_permissions` 和 `web_accessible_resources` 保持原样，Chrome 仍可能显示广泛的网站访问权限。
+
+### 如何修改调试地址
+
+本仓库已包含以下修改。手动更新旧版时，打开 [`cc-inspector/manifest.json`](./cc-inspector/manifest.json)，找到 `content_scripts` 中加载 `content.js` 的条目，只替换该条目的 `matches` 数组。
+
+```diff
+ "matches": [
+-   "<all_urls>"
++   "*://localhost/*",
++   "*://127.0.0.1/*"
+ ],
+```
+
+如需调试局域网设备或测试站点，在数组末项后加逗号，再追加一条明确的规则，例如 `"http://192.168.1.20/*"` 或 `"https://preview.example.com/*"`。请换成自己的调试地址。新增规则会让扩展在对应页面和匹配的 iframe 中自动运行，建议只添加需要调试的主机。详见 [Chrome 网址匹配规则](https://developer.chrome.com/docs/extensions/develop/concepts/match-patterns)。
+
+保存后打开 `chrome://extensions/`，点击 **cc-inspector (Extended)** 卡片上的 **重新加载**，再刷新已打开的游戏页和受影响的网站，重新打开 DevTools。若同时安装了旧版，请停用旧版，避免它继续注入。
+
 ## 📦 切换与使用
 
 ```bash
