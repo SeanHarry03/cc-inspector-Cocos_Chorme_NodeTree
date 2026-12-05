@@ -8,8 +8,8 @@
 
 | 分支 | 说明 | 快捷入口 |
 |---|---|---|
-| `main` | 功能扩展主线（搜索选中与清空定位、搜索计数、`$n` 控制台导出、实时 Profiler 浮窗、双语右键菜单、去底部广告） | 当前分支 |
-| [`perf/auto-refresh-optimization`](https://github.com/SeanHarry03/cc-inspector-Cocos_Chorme_NodeTree/tree/perf/auto-refresh-optimization) | **自动刷新深度性能优化分支**：包含折叠子树懒挂载、节点名 DOM 减负、移除 `IntersectionObserver` 泄漏、IPC 指纹跳过、`codeHint` 源码截断、消除高频磁盘写入、后台暂停轮询及右键可调刷新频率等 8 项性能优化 | [查看分支与优化详情 →](https://github.com/SeanHarry03/cc-inspector-Cocos_Chorme_NodeTree/tree/perf/auto-refresh-optimization#readme) |
+| `main` | 功能扩展与自动刷新优化主线 | 当前分支 |
+| [`perf/auto-refresh-optimization`](https://github.com/SeanHarry03/cc-inspector-Cocos_Chorme_NodeTree/tree/perf/auto-refresh-optimization) | 自动刷新优化的开发分支 | [查看优化详情](#自动刷新性能优化) |
 
 ## 本地调试范围与 Cloudflare 校验
 
@@ -73,6 +73,19 @@
 
 ### 8. 移除 DevTools 底部广告栏
 - 移除 DevTools 面板底部的访客统计徽章、轮播广告文案、打赏/外链按钮及自动弹窗，将底部区域释放给节点树与属性面板。
+
+## 自动刷新性能优化
+
+| 优化项 | 实现 |
+| --- | --- |
+| 折叠子树懒挂载 | 只挂载已展开的分支，减少树节点组件和事件监听。延迟展开机制让搜索、画布拾取和清空搜索后的定位仍可到达目标节点。 |
+| 精简节点名 DOM | 普通节点名用单个 `<span>` 渲染，只有搜索命中时才按字符渲染高亮。 |
+| 按需检查节点位置 | 移除每个树节点上的 `IntersectionObserver`，滚动定位时才用 `getBoundingClientRect()` 检查位置。 |
+| 缩减提示文本 | 将节点树消息中 `codeHint` 的回调源码描述截断到 160 个字符后加省略号，供右键菜单提示使用。 |
+| 跳过重复刷新消息 | 比对节点树和属性数据的指纹，自动刷新时跳过未变化的数据。手动刷新、切换节点和修改属性仍强制更新。失效节点每 5 秒清理一次。 |
+| 减少存储写入 | 只在 Hierarchy 或 Inspector 的自动刷新开关状态改变时写入 `chrome.storage.local`。 |
+| 后台暂停与检测降频 | DevTools 面板隐藏时暂停定时轮询。扩展每 1500 ms 检测一次游戏，连接后改为每 5000 ms 一次。 |
+| 可调刷新间隔 | 默认 800 ms。在节点树右键菜单选择 **Refresh interval / 刷新间隔**，可切换为 300、600、800、1500 或 3000 ms。选择会保存到 `localStorage`。 |
 
 ---
 
