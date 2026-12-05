@@ -1,5 +1,7 @@
 # cc-inspector (Extended)
 
+简体中文 · [English](README.en.md)
+
 基于 Chrome 扩展 **cc-inspector v2.5.4** 进行的功能扩展与体验优化版（适用于 Cocos Creator v2 / v3 浏览器调试）。
 
 ## 🔀 分支导航
@@ -92,9 +94,13 @@
 
 ---
 
+## 许可证
+
+本仓库的原创修改和文档采用 [Apache License 2.0](LICENSE)。上游 **cc-inspector** 和随扩展分发的第三方内容适用各自权利方的授权条款。
+
 ## 🙏 致谢
 
-本项目基于原作者的 **cc-inspector** 进行二次扩展优化，感谢原作者的优秀工具与开源贡献：
+本项目基于 **cc-inspector** 进行二次扩展，感谢上游作者提供的调试工具。
 
 - 原作者：@junlas
 - 原仓库：[https://github.com/junlas/cc-inspector-chrome](https://github.com/junlas/cc-inspector-chrome)
