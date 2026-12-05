@@ -4,13 +4,6 @@
 
 基于 Chrome 扩展 **cc-inspector v2.5.4** 进行的功能扩展与体验优化版（适用于 Cocos Creator v2 / v3 浏览器调试）。
 
-## 🔀 分支导航
-
-| 分支 | 说明 | 快捷入口 |
-|---|---|---|
-| `main` | 功能扩展与自动刷新优化主线 | 当前分支 |
-| [`perf/auto-refresh-optimization`](https://github.com/SeanHarry03/cc-inspector-Cocos_Chorme_NodeTree/tree/perf/auto-refresh-optimization) | 自动刷新优化的开发分支 | [查看优化详情](#自动刷新性能优化) |
-
 ## 本地调试范围与 Cloudflare 校验
 
 有用户反馈，启用原版插件后，部分网站的 Cloudflare（CF）校验无法通过，停用插件后恢复正常。旧配置使用 `<all_urls>`，会在与 Cocos 无关的网页和匹配的 iframe 中自动运行 `content.js`，再由它加载 `inject.js`。本次更新将自动注入限制在本机，避免调试脚本进入这些外部页面。尚未确认具体是哪一步影响了校验。

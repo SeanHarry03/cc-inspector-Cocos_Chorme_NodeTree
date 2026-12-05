@@ -4,13 +4,6 @@
 
 An extended version of the **cc-inspector v2.5.4** Chrome extension for debugging Cocos Creator 2.x and 3.x web previews. Inspect the live node tree and node properties, find nodes by name, and monitor rendering performance from Chrome DevTools.
 
-## Branches
-
-| Branch | What it contains |
-| --- | --- |
-| `main` | The extension features and auto-refresh optimizations described below. |
-| [`perf/auto-refresh-optimization`](https://github.com/SeanHarry03/cc-inspector-Cocos_Chorme_NodeTree/tree/perf/auto-refresh-optimization) | Development branch for the [auto-refresh optimizations](#auto-refresh-performance). |
-
 ## Install in Chrome
 
 1. Clone or download this repository.
